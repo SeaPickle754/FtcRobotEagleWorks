@@ -73,8 +73,8 @@ public class Launcher {
         intakeMotorL.stop();
         intakeMotorR.stop();
     }
-    public bool isReadyToFire(){
-        if(current_state = FLYWHEEL_STATE.IDLE){
+    public boolean isReadyToFire(){
+        if(current_state == FLYWHEEL_STATE.IDLE){
             return true;
         }
         return false;

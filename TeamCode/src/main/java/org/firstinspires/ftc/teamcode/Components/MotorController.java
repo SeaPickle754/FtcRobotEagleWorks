@@ -31,6 +31,7 @@ public class MotorController {
 		// DC Motor EX allows for setVelocity and PIDF support
 		motor = (DcMotorEx)hardwareMap.get(DcMotor.class, name);
 		motor.setDirection(direction);
+		motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 	}
 	public void set_mode(DcMotor.RunMode mode){
 		motor.setMode(mode);
