@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-
+import org.firstinspires.ftc.teamcode.util.Conversion;
 import static java.lang.Math.abs;
 import static java.lang.Math.atan2;
 import static java.lang.Math.cos;
@@ -58,7 +58,7 @@ public class Launcher {
         //                                                           ^^^^ Change this if the motors fight each other
         shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
         launch_servo = new ServoController(hardwareMap, "launch_servo", Servo.Direction.FORWARD, 1.5*Math.PI);
-        
+        launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60));
     }
 
     public void launch_ball(){
