@@ -59,7 +59,7 @@ public class TransformManager {
 	}
 	// returns heading in radians
 	public double odo_getOrientation() {
-		return odo.getHeading();
+		return odo.getHeading()*-1.0; // Inverted so turning clockwise is positive
 	}
 	// gets the orientation from the IMU.
 	// Warning: This may become unreliable over time as yaw drift may occur.
