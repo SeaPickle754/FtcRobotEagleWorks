@@ -65,7 +65,7 @@ public class Movement {
     	return TransformManager.getInstance().odo_getOrientation();
     }
     private double getTargetHeading() {
-         return atan2(movement_vector.get(0)*-1.0,movement_vector.get(1));
+         return atan2(movement_vector.get(0),movement_vector.get(1));
     }
     private double getMagnitude() {
         return movement_vector.magnitude();
@@ -106,7 +106,7 @@ public class Movement {
             float robot_heading = (float)getRobotHeading();
             float target_heading = (float)getTargetHeading();
             FB_drive = getMagnitude()*calculateFBDriveFieldCentric(robot_heading, target_heading);
-            LR_drive = -1.0*getMagnitude()*calculateLRDriveFieldCentric(robot_heading, target_heading);
+            LR_drive = getMagnitude()*calculateLRDriveFieldCentric(robot_heading, target_heading);
         }
         for (int i=0;i<motors_velocity.length; i++) {
             motors_velocity[i]+=FB_drive*FB_mag;
