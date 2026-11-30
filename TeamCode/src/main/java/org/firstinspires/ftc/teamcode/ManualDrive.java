@@ -49,6 +49,7 @@ public class ManualDrive extends LinearOpMode {
             launcher.update(telemetry);
             update_movement();
 
+            // resetting heading
             if(is_reset_heading == false &&
             		InputManager.getInstance().getGamepad1().start) {
             	is_reset_heading=true;
@@ -58,22 +59,28 @@ public class ManualDrive extends LinearOpMode {
             if(is_reset_heading == true && !InputManager.getInstance().getGamepad1().start) {
             	is_reset_heading=false;
             }
+
+
             // launch ball 
-            if(InputManager.getInstance().getGamepad1().left_trigger>=0.2&&
-                launcher.isReadyToFire()){
+            if(InputManager.getInstance().getGamepad1().left_trigger>=0.2){
+                // this doesnt work if it is in the process of launching already
                 launcher.launch_ball();
             }
+
+
             if(InputManager.getInstance().getGamepad1().left_bumper){
                 launcher.startReverseFeed();
             }
             else if(InputManager.getInstance().getGamepad1().right_bumper){
                 launcher.startForwardFeed();
             }
+            
             // if both the inputs are the same, then disable the feeder.
             if(InputManager.getInstance().getGamepad1().right_bumper==
                 InputManager.getInstance().getGamepad1().left_bumper){
                     launcher.disableFeeder();
             }
+
 		}
     }
     private void update_movement() {

@@ -46,8 +46,7 @@ public class Launcher {
     // we have 2 motors for the intake motor. 
     // There is a left side motor and right side motor.
     // If they go the wrong direction, change the motor direction on initialization
-    MotorController intakeMotorL;
-    MotorController intakeMotorR;   
+    MotorController intakeMotor;
     MotorController shieldMotor;
     ServoController launch_servo;
 
@@ -55,32 +54,31 @@ public class Launcher {
     LAUNCH_STATE launcherState = LAUNCH_STATE.IDLE;
     public Launcher(HardwareMap hardwareMap) {
         launch_motor = new MotorController(hardwareMap, "launch_motor", DcMotorSimple.Direction.REVERSE);
-        intakeMotorL = new MotorController(hardwareMap, "intakeL", DcMotorSimple.Direction.REVERSE);
-        intakeMotorR = new MotorController(hardwareMap, "intakeR", DcMotorSimple.Direction.FORWARD);
+        intakeMotor = new MotorController(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
         //                                                           ^^^^ Change this if the motors fight each other
         shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
-        launch_servo = new ServoController(hardwareMap, "launch_servo", DcMotorSimple.Direction.FORWARD, 1.5*Math.PI);
+        launch_servo = new ServoController(hardwareMap, "launch_servo", Servo.Direction.FORWARD, 1.5*Math.PI);
         
     }
 
     public void launch_ball(){
-        raiseSheild();
-        launcherState = LAUNCH_STATE.OPENING_SHIELD;
+        if(launcherState == LAUNCH_STATE.IDLE || launcherState == LAUNCH_STATE.RESETTING){    
+            raiseShield();
+            launcherState = LAUNCH_STATE.OPENING_SHIELD;
+        }
     }
     
     public void startReverseFeed(){
-        intakeMotorL.setVelocity(-Configuration.INTAKE_SPEED);
-        intakeMotorR.setVelocity(-Configuration.INTAKE_SPEED);
+        intakeMotor.setVelocity(-Configuration.INTAKE_SPEED);
     }
 
     public void startForwardFeed(){
-        intakeMotorL.setVelocity(Configuration.INTAKE_SPEED);
-        intakeMotorR.setVelocity(Configuration.INTAKE_SPEED);
+        intakeMotor.setVelocity(Configuration.INTAKE_SPEED);
     }
 
     public void raiseShield(){
         shieldMotor.setVelocity(Math.PI/4);  
-        shield_state = SHEILD_STATE.OPENING;
+        shield_state = SHIELD_STATE.OPENING;
     }
     public void closeShield(){
         shieldMotor.setVelocity(-Math.PI/4);
@@ -90,21 +88,23 @@ public class Launcher {
         return shield_state;
     }
     public void disableFeeder(){
-        intakeMotorL.stop();
-        intakeMotorR.stop();
+        intakeMotor.stop();
     }
     
     public void update(Telemetry telemetry){
+        telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
+        // shield Motor State Machine
         if(detect_endstop(shieldMotor)){
             if(shield_state == SHIELD_STATE.OPENING){
-                sheildMotor.stop();
+                shieldMotor.stop();
                 shield_state = SHIELD_STATE.OPEN;
             }
             if(shield_state == SHIELD_STATE.CLOSING){
-                sheildMotor.stop();
+                shieldMotor.stop();
                 shield_state = SHIELD_STATE.CLOSED;
             }
         }
+        // launcher state machine
         switch (launcherState) {
             case OPENING_SHIELD:
                 if(shield_state == SHIELD_STATE.OPEN){
@@ -121,8 +121,8 @@ public class Launcher {
                 }
                 break;
             case RESETTING:
-                if(launcherState == SHIELD_STATE.CLOSED){
-                    
+                if(shield_state == SHIELD_STATE.CLOSED){
+                    launcherState = LAUNCH_STATE.IDLE;
                 }
             default:
                 break;

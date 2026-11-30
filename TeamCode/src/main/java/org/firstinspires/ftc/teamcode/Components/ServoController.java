@@ -15,7 +15,7 @@ public class ServoController {
 		servo = hardwareMap.get(Servo.class,servo_name);
 		this.movementRange = movementRange;
 	}
-	// position in radians between 0 & movementRange rads (usually 3/2*pi)
+	// position in radians between 0 & movementRange rads (usually 3/2*pi or 270 degrees)
 	public void setPosition(double position){
 		double pos = Clamp(position, 0, movementRange);
 		servo.setPosition(pos);
