@@ -21,15 +21,25 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.util.Configuration;
 import org.firstinspires.ftc.teamcode.util.Conversion;
-import org.firstinspires.ftc.teamcode.Components.MotorController;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
-enum FLYWHEEL_STATE{
-        FEEDING_BALL,
-        FIRING,
-        IDLE,
+import org.firstinspires.ftc.teamcode.Components.MotorController;
+import org.firstinspires.ftc.teamcode.Components.ServoController;
+
+
+enum SHIELD_STATE{
+        OPEN,
+        CLOSED,
+        OPENING,
+        CLOSING,
 };
 
+enum LAUNCH_STATE{
+        OPENING_SHIELD,
+        MOVING_SERVO,
+        RESETTING,
+        IDLE,
+};
 public class Launcher {
     // PID Settings
     MotorController launch_motor;
@@ -38,25 +48,24 @@ public class Launcher {
     // If they go the wrong direction, change the motor direction on initialization
     MotorController intakeMotorL;
     MotorController intakeMotorR;   
-    
-    FLYWHEEL_STATE current_state = FLYWHEEL_STATE.IDLE;
+    MotorController shieldMotor;
+    ServoController launch_servo;
 
+    SHIELD_STATE shield_state = SHIELD_STATE.CLOSED;
+    LAUNCH_STATE launcherState = LAUNCH_STATE.IDLE;
     public Launcher(HardwareMap hardwareMap) {
         launch_motor = new MotorController(hardwareMap, "launch_motor", DcMotorSimple.Direction.REVERSE);
         intakeMotorL = new MotorController(hardwareMap, "intakeL", DcMotorSimple.Direction.REVERSE);
         intakeMotorR = new MotorController(hardwareMap, "intakeR", DcMotorSimple.Direction.FORWARD);
-                                                                 // ^^^^ Change this if the motors fight each other
-    
-        }
+        //                                                           ^^^^ Change this if the motors fight each other
+        shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
+        launch_servo = new ServoController(hardwareMap, "launch_servo", DcMotorSimple.Direction.FORWARD, 1.5*Math.PI);
+        
+    }
 
     public void launch_ball(){
-        // calculate speed to go backwards and feed ball in rads/sec
-        double speed = ((Configuration.MOTOR_RPM/Configuration.FLYWHEEL_GEAR_RATIO)*Configuration.LAUNCHER_FEED_SPEED)*(Math.PI/30);
-        speed*=-1;
-        // set backwards & wait until the motor 
-        launch_motor.setVelocity(speed);
-        current_state = FLYWHEEL_STATE.FEEDING_BALL;
-
+        raiseSheild();
+        launcherState = LAUNCH_STATE.OPENING_SHIELD;
     }
     
     public void startReverseFeed(){
@@ -69,34 +78,54 @@ public class Launcher {
         intakeMotorR.setVelocity(Configuration.INTAKE_SPEED);
     }
 
+    public void raiseShield(){
+        shieldMotor.setVelocity(Math.PI/4);  
+        shield_state = SHEILD_STATE.OPENING;
+    }
+    public void closeShield(){
+        shieldMotor.setVelocity(-Math.PI/4);
+        shield_state = SHIELD_STATE.CLOSING;
+    }
+    public SHIELD_STATE getSheildState(){
+        return shield_state;
+    }
     public void disableFeeder(){
         intakeMotorL.stop();
         intakeMotorR.stop();
     }
-    public boolean isReadyToFire(){
-        if(current_state == FLYWHEEL_STATE.IDLE){
-            return true;
-        }
-        return false;
-    }
-
+    
     public void update(Telemetry telemetry){
-        // send the motor's current to the telemetry console
-        telemetry.addData("Launcher Motor Current", String.format("%.3f", launch_motor.getCurrent(CurrentUnit.AMPS)));
-        
-        if(current_state == FLYWHEEL_STATE.FEEDING_BALL){
-            // if we detect the endstop while going backwards,
-            // switch the launcher to firing mode and spin full speed forward
-            if(detect_endstop(launch_motor)){
-                current_state = FLYWHEEL_STATE.FIRING;
-                launch_motor.setVelocity(Configuration.MOTOR_RPM*Configuration.LAUNCH_MULTIPLIER);
+        if(detect_endstop(shieldMotor)){
+            if(shield_state == SHIELD_STATE.OPENING){
+                sheildMotor.stop();
+                shield_state = SHIELD_STATE.OPEN;
+            }
+            if(shield_state == SHIELD_STATE.CLOSING){
+                sheildMotor.stop();
+                shield_state = SHIELD_STATE.CLOSED;
             }
         }
-        else if(current_state == FLYWHEEL_STATE.FIRING){
-            if(detect_endstop(launch_motor)){
-                launch_motor.setVelocity(0);
-                current_state = FLYWHEEL_STATE.IDLE;
-            }
+        switch (launcherState) {
+            case OPENING_SHIELD:
+                if(shield_state == SHIELD_STATE.OPEN){
+                    launcherState = LAUNCH_STATE.MOVING_SERVO;
+                    launch_servo.setPosition(Math.PI/2);
+                }
+                break;
+            case MOVING_SERVO:
+                
+                if(abs(launch_servo.getPosition()-(Math.PI/2)) >= Math.PI/4){
+                    launch_servo.setPosition(0);
+                    closeShield();
+                    launcherState = LAUNCH_STATE.RESETTING;
+                }
+                break;
+            case RESETTING:
+                if(launcherState == SHIELD_STATE.CLOSED){
+                    
+                }
+            default:
+                break;
         }
     }
 
@@ -106,4 +135,4 @@ public class Launcher {
         }
         return false;
     }
-}
+};
