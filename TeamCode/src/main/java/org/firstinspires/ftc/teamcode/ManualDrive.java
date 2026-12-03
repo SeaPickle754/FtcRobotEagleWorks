@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 // robot movement
 import org.firstinspires.ftc.teamcode.robot.Movement;
 import org.firstinspires.ftc.teamcode.robot.Launcher;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
 // managers
 import org.firstinspires.ftc.teamcode.managers.InputManager;
@@ -49,46 +50,47 @@ public class ManualDrive extends LinearOpMode {
         	send_odo_telemetry();
             launcher.update(telemetry);
             update_movement();
-
+            // 
+            Gamepad gamepad1 = InputManager.getInstance().getGamepad1();
             // resetting heading
             if(is_reset_heading == false &&
-            		InputManager.getInstance().getGamepad1().start) {
+            		gamepad1.start) {
             	is_reset_heading=true;
             	// reset odo
             	TransformManager.getInstance().resetOdo();
             }
-            if(is_reset_heading == true && !InputManager.getInstance().getGamepad1().start) {
+            if(is_reset_heading == true && !gamepad1.start) {
             	is_reset_heading=false;
             }
 
 
             // launch ball 
-            if(InputManager.getInstance().getGamepad1().right_trigger>=0.2){
+            if(gamepad1.right_trigger>=0.2){
                 // this doesnt work if it is in the process of launching already
                 launcher.launch_ball();
             }
             // manual sheild raising
-            if(InputManager.getInstance().getGamepad1().left_trigger>=0.2){
+            if(gamepad1.left_trigger>=0.2){
                 launcher.raiseShield();
                 manuallyRaised = true;
             }
             // manual shield lowering
-            if(InputManager.getInstance().getGamepad1().left_trigger<=0.2 && manuallyRaised){
+            if(gamepad1.left_trigger<=0.2 && manuallyRaised){
                 manuallyRaised = false;
                 launcher.closeShield();
             }
 
             // feeder
-            if(InputManager.getInstance().getGamepad1().left_bumper){
+            if(gamepad1.left_bumper){
                 launcher.startReverseFeed();
             }
-            else if(InputManager.getInstance().getGamepad1().right_bumper){
+            else if(gamepad1.right_bumper){
                 launcher.startForwardFeed();
             }
             
             // if both the inputs are the same, then disable the feeder.
-            if(InputManager.getInstance().getGamepad1().right_bumper==
-                InputManager.getInstance().getGamepad1().left_bumper){
+            if(gamepad1.right_bumper==
+                gamepad1.left_bumper){
                     launcher.disableFeeder();
             }
 
