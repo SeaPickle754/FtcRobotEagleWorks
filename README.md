@@ -21,3 +21,8 @@ Currently Supported:
 | Right Stick Y | Turn Left/Right |
 | Right Stick X | Unbound |
 | Start | Reset Heading |
+| Right Bumper | Feeder Forward |
+| Left Bumper | Feeder Backward |
+| Right Trigger | Fire Ball |
+| Left Trigger | Raise Shield |
+
