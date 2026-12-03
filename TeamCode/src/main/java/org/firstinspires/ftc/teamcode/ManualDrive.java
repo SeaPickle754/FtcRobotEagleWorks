@@ -62,12 +62,12 @@ public class ManualDrive extends LinearOpMode {
 
 
             // launch ball 
-            if(InputManager.getInstance().getGamepad1().left_trigger>=0.2){
+            if(InputManager.getInstance().getGamepad1().right_trigger>=0.2){
                 // this doesnt work if it is in the process of launching already
                 launcher.launch_ball();
             }
 
-
+            
             if(InputManager.getInstance().getGamepad1().left_bumper){
                 launcher.startReverseFeed();
             }
