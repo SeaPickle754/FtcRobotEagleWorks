@@ -21,6 +21,7 @@ public class ManualDrive extends LinearOpMode {
     public Movement robotMovement;
     public Launcher launcher;
     GoBildaPinpointDriver odo; // Declare OpMode member for the Odometry Computer
+    boolean manuallyRaised = false;
     @Override
     public void runOpMode() {
 //        launcher=new Launcher(hardwareMap);
@@ -66,8 +67,18 @@ public class ManualDrive extends LinearOpMode {
                 // this doesnt work if it is in the process of launching already
                 launcher.launch_ball();
             }
+            // manual sheild raising
+            if(InputManager.getInstance().getGamepad1().left_trigger>=0.2){
+                launcher.raiseShield();
+                manuallyRaised = true;
+            }
+            // manual shield lowering
+            if(InputManager.getInstance().getGamepad1().left_trigger<=0.2 && manuallyRaised){
+                manuallyRaised = false;
+                launcher.closeShield();
+            }
 
-            
+            // feeder
             if(InputManager.getInstance().getGamepad1().left_bumper){
                 launcher.startReverseFeed();
             }
