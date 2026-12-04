@@ -1,0 +1,42 @@
+package org.firstinspires.ftc.teamcode;
+
+// imports for the virual class for the opmode
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+// robot movement
+import org.firstinspires.ftc.teamcode.robot.Movement;
+import org.firstinspires.ftc.teamcode.robot.Launcher;
+import com.qualcomm.robotcore.hardware.Gamepad;
+
+// managers
+import org.firstinspires.ftc.teamcode.managers.InputManager;
+import org.firstinspires.ftc.teamcode.managers.TransformManager;
+//needed when we initialize the transform manager
+import org.firstinspires.ftc.teamcode.util.GoBildaPinpointDriver;
+import com.qualcomm.robotcore.hardware.IMU;
+
+
+@Autonomous
+public class AutoDrive extends LinearOpMode {
+    public Movement robotMovement;
+    public Launcher launcher;
+    public GoBildaPinpointDriver odo; // Declare OpMode member for the Odometry Computer
+
+    @Override
+    public void runOpMode() {
+        robotMovement = new Movement(hardwareMap); // Pass the ability to interact with hardware
+        launcher = new Launcher(hardwareMap);
+		while (opModeInInit()) {
+            telemetry.addData("Status", "Ready to Start");
+            telemetry.update();
+        }
+        IMU imu=hardwareMap.get(IMU.class,"imu");
+        odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
+		TransformManager.getInstance().init(odo, imu);
+		InputManager.getInstance().init(gamepad1, gamepad2);
+        while (opModeIsActive()) {
+            TransformManager.getInstance().updateOdo();
+        }
+    }
+}
