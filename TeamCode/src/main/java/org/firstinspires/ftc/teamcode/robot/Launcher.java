@@ -58,7 +58,6 @@ public class Launcher {
         //                                                           ^^^^ Change this if the motors fight each other
         shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
         launch_servo = new ServoController(hardwareMap, "launch_servo", Servo.Direction.FORWARD, 1.5*Math.PI);
-        launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60));
     }
 
     public void launch_ball(){
@@ -77,12 +76,16 @@ public class Launcher {
     }
 
     public void raiseShield(){
-        shieldMotor.setVelocity(Math.PI/4);  
-        shield_state = SHIELD_STATE.OPENING;
+        if(shield_state == SHIELD_STATE.CLOSED || shield_state == SHIELD_STATE.CLOSING){
+            shieldMotor.setPower(100);  
+            shield_state = SHIELD_STATE.OPENING;
+        }
     }
     public void closeShield(){
-        shieldMotor.setVelocity(-Math.PI/4);
-        shield_state = SHIELD_STATE.CLOSING;
+        if(shield_state == SHIELD_STATE.OPEN || shield_state == SHIELD_STATE.OPENING){
+            shieldMotor.setPower(-100);
+            shield_state = SHIELD_STATE.CLOSING;
+        }
     }
     public SHIELD_STATE getSheildState(){
         return shield_state;
@@ -93,7 +96,11 @@ public class Launcher {
     
     public void update(Telemetry telemetry){
         telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
+        // this is fucked fix this 
+        launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60.0));
+
         // shield Motor State Machine
+        
         if(detect_endstop(shieldMotor)){
             if(shield_state == SHIELD_STATE.OPENING){
                 shieldMotor.stop();
@@ -109,13 +116,13 @@ public class Launcher {
             case OPENING_SHIELD:
                 if(shield_state == SHIELD_STATE.OPEN){
                     launcherState = LAUNCH_STATE.MOVING_SERVO;
-                    launch_servo.setPosition(Math.PI/2);
+                    launch_servo.setPosition(Math.PI/2.0);
                 }
                 break;
             case MOVING_SERVO:
                 
-                if(abs(launch_servo.getPosition()-(Math.PI/2)) >= Math.PI/4){
-                    launch_servo.setPosition(0);
+                if(abs(launch_servo.getPosition()-(Math.PI/2.0)) >= Math.PI/4.0){
+                    launch_servo.setPosition(0.0);
                     closeShield();
                     launcherState = LAUNCH_STATE.RESETTING;
                 }

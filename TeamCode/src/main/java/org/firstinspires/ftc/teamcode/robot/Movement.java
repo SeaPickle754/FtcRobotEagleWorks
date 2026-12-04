@@ -150,7 +150,7 @@ public class Movement {
     private void addMotorTelemetry(int motor_number, Telemetry telemetry){
         telemetry.addData("Motor_"+motor_number,
             (String.format("%.4f",motors[motor_number].getVelocity())+"rads/sec,"+ 
-            String.format("%.3f", (motors[motor_number].getCurrent())+"A")));
+            String.format("%.3f A", (motors[motor_number].getCurrent()))));
     }
 
     /**

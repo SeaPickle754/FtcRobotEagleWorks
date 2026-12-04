@@ -9,8 +9,7 @@ Currently Supported:
 * GoBuilda Pinpoint odometry support
 * Field Centric
 
-
-# NOTICE: This code is not to be used for competition in teams other than Eagle Works (Team 32272)'s robots.  
+<span style="color:red" > NOTICE: This code is not to be used for competition in teams other than Eagle Works (Team 32272)'s robots. </span>
 
 
 # Controls

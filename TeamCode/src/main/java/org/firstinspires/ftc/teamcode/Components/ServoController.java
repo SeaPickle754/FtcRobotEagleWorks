@@ -17,7 +17,7 @@ public class ServoController {
 	}
 	// position in radians between 0 & movementRange rads (usually 3/2*pi or 270 degrees)
 	public void setPosition(double position){
-		double pos = Clamp(position, 0, movementRange);
+		double pos = (double)Clamp(position, 0.0, movementRange);
 		servo.setPosition(pos);
 	}
 	public double getPosition(){
