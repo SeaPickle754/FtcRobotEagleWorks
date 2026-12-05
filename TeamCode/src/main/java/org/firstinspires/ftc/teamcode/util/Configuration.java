@@ -27,6 +27,8 @@ public class Configuration {
     public static double LAUNCHER_PID_D=0.0;
 	public static double LAUNCHER_PID_F=14.0;
 
+	// Auto
+	public static double AUTO_TIME = 0.6;
 	// LAUNCHER CONSTANTS
 	// ================================================================
 	// Current drawn by launcher flywheel motor when it is
