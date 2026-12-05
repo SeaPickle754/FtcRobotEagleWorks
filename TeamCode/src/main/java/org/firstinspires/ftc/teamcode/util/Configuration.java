@@ -13,11 +13,8 @@ public class Configuration {
 	public static double MOTOR_RPM=6000.0;
 
 	public static double GEAR_RATIO=1.0/20.0;
-<<<<<<< HEAD
-    public static double MOTOR_RPS=(MOTOR_RPM/60)*GEAR_RATIO;
-=======
-    public static double MOTOR_RPS=(MOTOR_RPM/60.0)*GEAR_RATIO;
->>>>>>> 974fdb3361c5cb1e32f645d210b059d6dfe5e86f
+
+	public static double MOTOR_RPS=(MOTOR_RPM/60.0)*GEAR_RATIO;
     
     public static double DRIVE_ACCELERATION=5.0/2.0;
     
