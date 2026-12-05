@@ -30,7 +30,7 @@ public class Configuration {
 	// ================================================================
 	// Current drawn by launcher flywheel motor when it is
 	// stalled on an endstop. 
-	public static double ENDSTOP_THRESHOLD_CURRENT = 4.7; // A
+	public static double ENDSTOP_THRESHOLD_CURRENT = 7.7; // A
 	// 1:FLYWHEEL_GEAR_RATIO
 	// eg. if FLYWHEEL_GEAR_RATIO was 5 then gearbox is 5:1
 
@@ -40,5 +40,7 @@ public class Configuration {
 	public static double LAUNCH_MULTIPLIER = 1.0;
 
 	public static double INTAKE_SPEED = 6.0*Math.PI;
-    
+	// Launcher Servo Positions
+    public static double SERVO_START_POSITION = 0;
+	public static double SERVO_END_POSITION = Math.PI/4.0;
 }
