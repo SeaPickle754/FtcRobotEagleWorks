@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+
 import com.qualcomm.robotcore.hardware.TouchSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -53,7 +54,7 @@ public class Launcher {
     // If they go the wrong direction, change the motor direction on initialization
     MotorController intakeMotor;
     MotorController shieldMotor;
-    ServoController launch_servo;
+    Servo launch_servo;
     TouchSensor shield_limit_button;
 
     SHIELD_STATE shield_state = SHIELD_STATE.CLOSED;
@@ -64,7 +65,7 @@ public class Launcher {
         //                                                           ^^^^ Change this if the motors fight each other
         shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
         shield_limit_button = (TouchSensor)hardwareMap.get(TouchSensor.class, "shield_button");
-        launch_servo = new ServoController(hardwareMap, "launch_servo", Servo.Direction.FORWARD, 1.5*Math.PI);
+        launch_servo = hardwareMap.get(Servo.class, "launch_servo");    
     }
 
     public void launch_ball(){
@@ -88,17 +89,17 @@ public class Launcher {
 
     public void raiseShield(){
         if(shield_state == SHIELD_STATE.CLOSED || shield_state == SHIELD_STATE.CLOSING){
-            shieldMotor.setPower(0.2);
+            shieldMotor.setPower(0.5);
             shield_state = SHIELD_STATE.OPENING;
         }
     }
     public void closeShield(){
         if(shield_state == SHIELD_STATE.OPEN || shield_state == SHIELD_STATE.OPENING){
-            shieldMotor.setPower(-1);
+            shieldMotor.setPower(-0.5);
             shield_state = SHIELD_STATE.CLOSING;
         }
     }
-    public SHIELD_STATE getSheildState(){
+    public SHIELD_STATE getSheildState(){ 
         return shield_state;
     }
     public void disableFeeder(){
@@ -109,7 +110,8 @@ public class Launcher {
         telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
         // this is fucked fix this 
         launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60.0));
-
+        telemetry.addData("Servo Position (Radians)", launch_servo.getPosition());
+        telemetry.addData("Servo Position (FTC)", launch_servo.getPosition() / (1.5 * Math.PI));
         // shield Motor State Machine
         
         if(shield_state == SHIELD_STATE.OPENING){
