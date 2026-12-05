@@ -13,7 +13,7 @@ public class ServoController {
 	private double movementRange;
 	public ServoController(HardwareMap hardwareMap, String servo_name, Servo.Direction direction, double movementRange) {
 		servo = hardwareMap.get(Servo.class,servo_name);
-		servo.setDirection(direction);
+		servo.setDirection(direction);	
 		this.movementRange = movementRange;
 	}
 	// position in radians between 0 & movementRange rads (usually 3/2*pi or 270 degrees)

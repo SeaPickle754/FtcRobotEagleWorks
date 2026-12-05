@@ -40,9 +40,6 @@ public class ManualDrive extends LinearOpMode {
 //                hardwareMap);
         // Wait until the play button is pressed
         
-
-
-
 		while (opModeInInit()) {
             telemetry.addData("Status", "Ready to Start");
             telemetry.update();
