@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode;
 
 // imports for the virual class for the opmode
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 // robot movement
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.robot.Movement;
 import org.firstinspires.ftc.teamcode.robot.Launcher;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -25,6 +28,11 @@ public class ManualDrive extends LinearOpMode {
     boolean manuallyRaised = false;
     @Override
     public void runOpMode() {
+        FtcDashboard dashboard = FtcDashboard.getInstance();
+        Telemetry telemetry = new MultipleTelemetry(
+                this.telemetry,
+                dashboard.getTelemetry()
+        );
 //        launcher=new Launcher(hardwareMap);
         robotMovement = new Movement(hardwareMap); // Pass the ability to interact with hardware
         launcher = new Launcher(hardwareMap);
@@ -47,7 +55,6 @@ public class ManualDrive extends LinearOpMode {
         boolean is_toggle_FC = false;
         while (opModeIsActive()) {
         	TransformManager.getInstance().updateOdo();
-        	
         	send_odo_telemetry();
             launcher.update(telemetry);
             update_movement();
