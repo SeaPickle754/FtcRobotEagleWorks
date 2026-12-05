@@ -44,7 +44,7 @@ public class AutoDrive extends LinearOpMode {
             TransformManager.getInstance().updateOdo();
             robotMovement.setMovementVector(new VectorF((float)0.5, 0));
             robotMovement.UpdateRobot(telemetry);
-            while(drive_time.seconds()<2.0);
+            while(drive_time.seconds()<0.5);
             robotMovement.setMovementVector(new VectorF(0, 0));
             robotMovement.UpdateRobot(telemetry);
             //while(drive_time.seconds()<12.0);
