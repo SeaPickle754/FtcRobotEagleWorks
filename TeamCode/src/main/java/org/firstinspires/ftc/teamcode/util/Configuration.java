@@ -22,9 +22,10 @@ public class Configuration {
     public static double OFFSET_Y = 10;
     public static double OFFSET_X = 10;
     // PID for launcher
-    public static double LAUNCHER_PID_P=10.0;
-    public static double LAUNCHER_PID_I=3.0;
+    public static double LAUNCHER_PID_P=5.0;
+    public static double LAUNCHER_PID_I=0.2;
     public static double LAUNCHER_PID_D=0.0;
+	public static double LAUNCHER_PID_F=14.0;
 
 	// LAUNCHER CONSTANTS
 	// ================================================================
@@ -44,5 +45,5 @@ public class Configuration {
 	public static double INTAKE_SPEED = 6.0*Math.PI;
 	// Launcher Servo Positions
     public static double SERVO_START_POSITION = 0.5;
-	public static double SERVO_END_POSITION = 0.3;
+	public static double SERVO_END_POSITION = 0.2;
 }

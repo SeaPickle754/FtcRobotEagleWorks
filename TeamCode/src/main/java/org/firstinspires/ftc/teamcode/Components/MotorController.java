@@ -29,9 +29,12 @@ public class MotorController {
 	private double power = 0.f;
 	public MotorController(HardwareMap hardwareMap, String name, DcMotorSimple.Direction direction){
 		// DC Motor EX allows for setVelocity and PIDF support
-		motor = (DcMotorEx)hardwareMap.get(DcMotor.class, name);
+		motor = (DcMotorEx)hardwareMap.get(DcMotorEx.class, name);
 		motor.setDirection(direction);
 		motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+	}
+	public DcMotorEx getMotor() {
+		return this.motor;
 	}
 	public void set_mode(DcMotor.RunMode mode){
 		motor.setMode(mode);
@@ -42,6 +45,9 @@ public class MotorController {
 	// returns rads/sec
 	public double getVelocity(){
 		return motor.getVelocity(AngleUnit.RADIANS);
+	}
+	public double getRawVelocity() {
+		return motor.getVelocity();
 	}
 	// set velocity in rads/sec
 	public void setVelocity(double velocity){

@@ -61,7 +61,7 @@ public class Launcher {
     LAUNCH_STATE launcherState = LAUNCH_STATE.IDLE;
     public Launcher(HardwareMap hardwareMap) {
         launch_motor = new MotorController(hardwareMap, "launch_motor", DcMotorSimple.Direction.FORWARD);
-        launch_motor.setPIDF((float)Configuration.LAUNCHER_PID_P,(float)Configuration.LAUNCHER_PID_I,(float)Configuration.LAUNCHER_PID_D,0.f);
+        launch_motor.setPIDF((float)Configuration.LAUNCHER_PID_P,(float)Configuration.LAUNCHER_PID_I,(float)Configuration.LAUNCHER_PID_D,(float)Configuration.LAUNCHER_PID_F);
         intakeMotor = new MotorController(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE);
         //                                                           ^^^^ Change this if the motors fight each other
         shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
