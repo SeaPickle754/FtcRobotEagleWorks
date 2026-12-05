@@ -42,17 +42,17 @@ public class AutoDrive extends LinearOpMode {
         drive_time.reset();
         if (opModeIsActive()) {
             TransformManager.getInstance().updateOdo();
-            robotMovement.setMovementVector(new VectorF(0, (float)0.5));
+            robotMovement.setMovementVector(new VectorF((float)0.5, 0));
             robotMovement.UpdateRobot(telemetry);
-            while(drive_time.seconds()<5.0);
+            while(drive_time.seconds()<2.0);
             robotMovement.setMovementVector(new VectorF(0, 0));
             robotMovement.UpdateRobot(telemetry);
-            while(drive_time.seconds()<15.0);
-            robotMovement.setMovementVector(new VectorF(0, (float)-0.5));
-            robotMovement.UpdateRobot(telemetry);
-            while(drive_time.seconds()<20.0);
-            robotMovement.setMovementVector(new VectorF(0, 0));
-            robotMovement.UpdateRobot(telemetry);
+            //while(drive_time.seconds()<12.0);
+            //robotMovement.setMovementVector(new VectorF(-(float)0.5, 0));
+            //robotMovement.UpdateRobot(telemetry);
+            //while(drive_time.seconds()<14.0);
+            //robotMovement.setMovementVector(new VectorF(0, 0));
+            //robotMovement.UpdateRobot(telemetry);
         }
         return;
     }
