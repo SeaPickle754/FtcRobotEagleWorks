@@ -33,14 +33,14 @@ import java.util.Vector;
 
 public class Movement {
     // i think this is just the stick used for turning?
-    public double turn_rate;
-    public VectorF movement_vector;
-    public MotorController[] motors;
-    public double[] motors_velocity={
+    private double turn_rate;
+    private VectorF movement_vector;
+    private MotorController[] motors;
+    private double[] motors_velocity={
             0.0, 0.0,
             0.0, 0.0
     };
-    public boolean field_centric = true;
+    private boolean field_centric = false;
 
 	public Movement(double default_heading, HardwareMap hardwareMap) {
         // Set the default position and default heading
@@ -62,6 +62,11 @@ public class Movement {
     // Set default_heading to 0.0 if default_heading isn't given
     public Movement(HardwareMap hardwareMap) {this(0.0,hardwareMap);}
     // =====================================================================
+    private void addMotorTelemetry(int motor_number, Telemetry telemetry){
+        telemetry.addData("Motor_"+motor_number,
+            (String.format("%.4f rads/sec ",motors[motor_number].getVelocity())+""+ 
+            String.format("%.3f A", (motors[motor_number].getCurrent()))));
+    }
     // Field Centric Calculation Functions
     private double getRobotHeading() {
     	return TransformManager.getInstance().odo_getOrientation();
@@ -123,14 +128,17 @@ public class Movement {
         motors_velocity[1]+=turn_rate*TR_mag;
         motors_velocity[2]-=turn_rate*TR_mag;
         motors_velocity[3]+=turn_rate*TR_mag;
-
+        // TELEMETRY
+        // ==============================================================
         //Set motor Speed
         for (int i=0;i<motors.length; i++) {
             addMotorTelemetry(i, telemetry);
             // all of our calcs use power, but motor uses rads
             motors[i].setVelocity(Conversion.power2rads(motors_velocity[i]*100, Configuration.MOTOR_RPS));
         }
-        telemetry.update();
+        telemetry.addData("Field Centric Status",field_centric);
+
+
     }
     public void updateMovementFromSticks(){
         float stick_x = InputManager.getInstance().getGamepad1().left_stick_x;
@@ -147,11 +155,11 @@ public class Movement {
         return TransformManager.getInstance().odo_getOrientation();
         
     }
-    private void addMotorTelemetry(int motor_number, Telemetry telemetry){
-        telemetry.addData("Motor_"+motor_number,
-            (String.format("%.4f rads/sec ",motors[motor_number].getVelocity())+""+ 
-            String.format("%.3f A", (motors[motor_number].getCurrent()))));
+    // toggles whether field centric is enabled or not
+    public void toggleFieldCentric(){
+        field_centric = !field_centric;
     }
+    
 
     /**
      * @param target_turn_rate Turing speed of the robot [rad/s]

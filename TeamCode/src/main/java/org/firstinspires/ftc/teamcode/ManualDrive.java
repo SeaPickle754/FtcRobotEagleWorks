@@ -71,6 +71,7 @@ public class ManualDrive extends LinearOpMode {
             } else {
                 launcher.reset_launcher();
             }
+            
             // manual sheild raising
             if(gamepad1.left_trigger>=0.2){
                 launcher.raiseShield();
@@ -89,12 +90,16 @@ public class ManualDrive extends LinearOpMode {
             else if(gamepad1.right_bumper){
                 launcher.startForwardFeed();
             }
-            
             // if both the inputs are the same, then disable the feeder.
             if(gamepad1.right_bumper==
                 gamepad1.left_bumper){
                     launcher.disableFeeder();
             }
+
+            if(gamepad1.y){
+                robotMovement.toggleFieldCentric();
+            }
+        telemetry.update();
 
 		}
     }

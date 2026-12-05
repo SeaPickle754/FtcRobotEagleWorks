@@ -24,4 +24,5 @@ Currently Supported:
 | Left Bumper | Feeder Backward |
 | Right Trigger | Fire Ball |
 | Left Trigger | Raise Shield |
+| Y | Toggle Field Centric |
 
