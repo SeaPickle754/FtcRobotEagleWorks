@@ -90,7 +90,7 @@ public class Launcher {
 
     public void raiseShield(){
         if(shield_state == SHIELD_STATE.CLOSED || shield_state == SHIELD_STATE.CLOSING){
-            shieldMotor.setVelocity(Conversion.power2rads(10, Configuration.MOTOR_RPS));
+            shieldMotor.setVelocity(Conversion.power2rads(20, Configuration.MOTOR_RPS));
             shield_state = SHIELD_STATE.OPENING;
         }
     }
@@ -136,6 +136,9 @@ public class Launcher {
         if(shield_state == SHIELD_STATE.OPEN){
             if(!shield_limit_button.isPressed()){
                 shieldMotor.setVelocity(Math.PI/3); 
+            }
+            else{
+                shieldMotor.stop();
             }
         }
         String shiled_state_str = "";
