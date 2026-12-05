@@ -112,7 +112,7 @@ public class Launcher {
     
     public void update(Telemetry telemetry){
         telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
-        // this is fucked fix this 
+        // this is fricked fix this 
         launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60.0));
         telemetry.addData("Servo Position (Radians)", launch_servo.getPosition());
         telemetry.addData("Servo Position (Normalized)", launch_servo.getPosition() / (1.5 * Math.PI));
