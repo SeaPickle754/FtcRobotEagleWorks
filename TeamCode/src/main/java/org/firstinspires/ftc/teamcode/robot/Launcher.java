@@ -61,6 +61,7 @@ public class Launcher {
     LAUNCH_STATE launcherState = LAUNCH_STATE.IDLE;
     public Launcher(HardwareMap hardwareMap) {
         launch_motor = new MotorController(hardwareMap, "launch_motor", DcMotorSimple.Direction.FORWARD);
+        launch_motor.setPIDF((float)Configuration.LAUNCHER_PID_P,(float)Configuration.LAUNCHER_PID_I,(float)Configuration.LAUNCHER_PID_D,0.f);
         intakeMotor = new MotorController(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE);
         //                                                           ^^^^ Change this if the motors fight each other
         shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
@@ -106,16 +107,19 @@ public class Launcher {
         intakeMotor.stop();
     }
     public void offsetLauncherSpeed(double speed_offset) {
-        double base_speed = Conversion.power2rads(100, Configuration.MOTOR_RPM/60.0);
+        double base_speed = Conversion.power2rads(Configuration.LAUNCHER_SPEED, Configuration.MOTOR_RPM/60.0);
         launch_motor.setVelocity(base_speed + base_speed*speed_offset*Configuration.FLYWHEEL_JOYSTICK_INFLUENCE);
     }
     
     public void update(Telemetry telemetry){
         telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
-        // this is fricked fix this 
-        launch_motor.setVelocity(Conversion.power2rads(100, Configuration.MOTOR_RPM/60.0));
+        // this is fricked fix this
+//        launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60.0));
         telemetry.addData("Servo Position (Radians)", launch_servo.getPosition());
         telemetry.addData("Servo Position (Normalized)", launch_servo.getPosition() / (1.5 * Math.PI));
+        telemetry.addData("Launch Motor Velocity",launch_motor.getVelocity());
+        double base_speed = Conversion.power2rads(Configuration.LAUNCHER_SPEED, Configuration.MOTOR_RPM/60.0);
+        telemetry.addData("Launch Motor Target Velocity",base_speed);
         // shield Motor State Machine
         if(shield_state == SHIELD_STATE.OPENING){
             if (shield_limit_button.isPressed()) {

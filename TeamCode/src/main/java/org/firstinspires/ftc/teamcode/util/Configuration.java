@@ -36,6 +36,7 @@ public class Configuration {
 
 	public static double FLYWHEEL_GEAR_RATIO = 3.0;
 	public static double FLYWHEEL_JOYSTICK_INFLUENCE = 0.25;
+	public static double LAUNCHER_SPEED = 4.0;
 	public static double LAUNCHER_FEED_SPEED = 1.0/3.0;
 	
 	public static double LAUNCH_MULTIPLIER = 1.0;
