@@ -111,7 +111,7 @@ public class Launcher {
         // this is fucked fix this 
         launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60.0));
         telemetry.addData("Servo Position (Radians)", launch_servo.getPosition());
-        telemetry.addData("Servo Position (FTC)", launch_servo.getPosition() / (1.5 * Math.PI));
+        telemetry.addData("Servo Position (Normalized)", launch_servo.getPosition() / (1.5 * Math.PI));
         // shield Motor State Machine
         
         if(shield_state == SHIELD_STATE.OPENING){

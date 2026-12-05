@@ -56,7 +56,7 @@ public class ManualDrive extends LinearOpMode {
             // resetting heading
             if(is_reset_heading == false &&
             		gamepad1.start) {
-            	is_reset_heading=true;
+            	is_reset_heading =true;
             	// reset odo
             	TransformManager.getInstance().resetOdo();
             }
