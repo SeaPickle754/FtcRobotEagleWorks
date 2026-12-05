@@ -89,7 +89,7 @@ public class Launcher {
 
     public void raiseShield(){
         if(shield_state == SHIELD_STATE.CLOSED || shield_state == SHIELD_STATE.CLOSING){
-            shieldMotor.setPower(0.5);
+            shieldMotor.setPower(0.1);
             shield_state = SHIELD_STATE.OPENING;
         }
     }

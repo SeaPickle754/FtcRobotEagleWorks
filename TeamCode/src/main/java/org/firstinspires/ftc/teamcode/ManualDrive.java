@@ -44,6 +44,7 @@ public class ManualDrive extends LinearOpMode {
 		TransformManager.getInstance().init(odo, imu);
 		InputManager.getInstance().init(gamepad1, gamepad2);
 		boolean is_reset_heading = false;
+        boolean is_toggle_FC = false;
         while (opModeIsActive()) {
         	TransformManager.getInstance().updateOdo();
         	
@@ -96,8 +97,12 @@ public class ManualDrive extends LinearOpMode {
                     launcher.disableFeeder();
             }
 
-            if(gamepad1.y){
+            if(gamepad1.y && !is_toggle_FC){
                 robotMovement.toggleFieldCentric();
+                is_toggle_FC = true;
+            }
+            if(!gamepad1.y && is_toggle_FC){
+                is_toggle_FC = false;
             }
         telemetry.update();
 
