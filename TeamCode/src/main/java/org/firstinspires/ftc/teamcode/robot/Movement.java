@@ -140,6 +140,9 @@ public class Movement {
 
 
     }
+    public void setMovementVector(VectorF movement_vector){
+        this.movement_vector = movement_vector;
+    }
     public void updateMovementFromSticks(){
         float stick_x = InputManager.getInstance().getGamepad1().left_stick_x;
 		float stick_y = InputManager.getInstance().getGamepad1().left_stick_y;
@@ -185,20 +188,12 @@ public class Movement {
         double angle2target=atan2(targetVector.get(1),targetVector.get(0));
         holdHeading(angle2target);
     }
-    // Drive in target_vector direction (Target Vector is relative to the robots location)
-    public void driveTo(VectorF target_vector,double speed,boolean turn_towards) {
-        double heading=getHeading();
-        double angle2target = atan2(target_vector.get(1), target_vector.get(0));
-        if (turn_towards) {
-            holdHeading(angle2target);
-        }
-        movement_vector=new VectorF((float)(cos(angle2target-heading)*speed),(float)(sin(angle2target-heading)*speed));
-    }
-    public void driveTo(double orientation,double distance,double speed,boolean turn_towards) {
-        driveTo(new VectorF(
-                (float)(cos(orientation)*distance),
-                (float)(sin(orientation)*distance)),
-                speed,
-                turn_towards);
-    }
+    /*
+    public void driveTo(double target_x, double target_y){
+        double current_x = TransformManager.getInstance().odo_getPositionX();
+        double current_y = TransformManager.getInstance().odo_getPositionY();
+        double angle = atan2(target_x-current_x, target_y-current_y);
+        movement_vector = new VectorF(cos(angle), sin(angle));
+    }    
+        */
 }

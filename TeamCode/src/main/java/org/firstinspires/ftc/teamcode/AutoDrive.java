@@ -3,11 +3,14 @@ package org.firstinspires.ftc.teamcode;
 // imports for the virual class for the opmode
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-
 // robot movement
 import org.firstinspires.ftc.teamcode.robot.Movement;
 import org.firstinspires.ftc.teamcode.robot.Launcher;
 import com.qualcomm.robotcore.hardware.Gamepad;
+
+import static java.lang.Math.abs;
+import org.firstinspires.ftc.robotcore.external.matrices.VectorF;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 // managers
 import org.firstinspires.ftc.teamcode.managers.InputManager;
@@ -35,8 +38,17 @@ public class AutoDrive extends LinearOpMode {
         odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
 		TransformManager.getInstance().init(odo, imu);
 		InputManager.getInstance().init(gamepad1, gamepad2);
-        while (opModeIsActive()) {
+        ElapsedTime drive_time = new ElapsedTime();
+        drive_time.reset();
+        if (opModeIsActive()) {
             TransformManager.getInstance().updateOdo();
+            robotMovement.setMovementVector(new VectorF(0, (float)0.5));
+            while(drive_time.seconds()<5.0);
+            robotMovement.setMovementVector(new VectorF(0, 0));
+            while(drive_time.seconds()<15.0);
+            robotMovement.setMovementVector(new VectorF(0, (float)-0.5));
+            while(drive_time.seconds()<20.0);
         }
+        return;
     }
 }
