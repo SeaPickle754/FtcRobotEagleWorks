@@ -68,6 +68,8 @@ public class ManualDrive extends LinearOpMode {
             if(gamepad1.right_trigger>=0.2){
                 // this doesnt work if it is in the process of launching already
                 launcher.launch_ball();
+            } else {
+                launcher.reset_launcher();
             }
             // manual sheild raising
             if(gamepad1.left_trigger>=0.2){

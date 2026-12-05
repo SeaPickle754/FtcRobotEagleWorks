@@ -13,11 +13,7 @@ public class Configuration {
 	public static double MOTOR_RPM=6000.0;
 
 	public static double GEAR_RATIO=1.0/20.0;
-<<<<<<< HEAD
-    public static double MOTOR_RPS=(MOTOR_RPM/60)*GEAR_RATIO;
-=======
     public static double MOTOR_RPS=(MOTOR_RPM/60.0)*GEAR_RATIO;
->>>>>>> 974fdb3361c5cb1e32f645d210b059d6dfe5e86f
     
     public static double DRIVE_ACCELERATION=5.0/2.0;
     
@@ -33,7 +29,7 @@ public class Configuration {
 	// ================================================================
 	// Current drawn by launcher flywheel motor when it is
 	// stalled on an endstop. 
-	public static double ENDSTOP_THRESHOLD_CURRENT = 4.7; // A
+	public static double ENDSTOP_THRESHOLD_CURRENT = 7.7; // A
 	// 1:FLYWHEEL_GEAR_RATIO
 	// eg. if FLYWHEEL_GEAR_RATIO was 5 then gearbox is 5:1
 
@@ -43,5 +39,7 @@ public class Configuration {
 	public static double LAUNCH_MULTIPLIER = 1.0;
 
 	public static double INTAKE_SPEED = 6.0*Math.PI;
-    
+	// Launcher Servo Positions
+    public static double SERVO_START_POSITION = 0;
+	public static double SERVO_END_POSITION = Math.PI/4.0;
 }

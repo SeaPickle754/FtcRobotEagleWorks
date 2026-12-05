@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import com.qualcomm.hardware.rev.RevTouchSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -7,6 +8,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.TouchSensor;
+
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.util.Conversion;
 import static java.lang.Math.abs;
@@ -16,6 +19,8 @@ import static java.lang.Math.max;
 import static java.lang.Math.min;
 import static java.lang.Math.sin;
 import static java.lang.Math.sqrt;
+
+import android.text.method.Touch;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -49,22 +54,28 @@ public class Launcher {
     MotorController intakeMotor;
     MotorController shieldMotor;
     ServoController launch_servo;
+    TouchSensor shield_limit_button;
 
     SHIELD_STATE shield_state = SHIELD_STATE.CLOSED;
     LAUNCH_STATE launcherState = LAUNCH_STATE.IDLE;
     public Launcher(HardwareMap hardwareMap) {
-        launch_motor = new MotorController(hardwareMap, "launch_motor", DcMotorSimple.Direction.REVERSE);
-        intakeMotor = new MotorController(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
+        launch_motor = new MotorController(hardwareMap, "launch_motor", DcMotorSimple.Direction.FORWARD);
+        intakeMotor = new MotorController(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE);
         //                                                           ^^^^ Change this if the motors fight each other
         shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
+        shield_limit_button = (TouchSensor)hardwareMap.get(TouchSensor.class, "shield_button");
         launch_servo = new ServoController(hardwareMap, "launch_servo", Servo.Direction.FORWARD, 1.5*Math.PI);
     }
 
     public void launch_ball(){
-        if(launcherState == LAUNCH_STATE.IDLE || launcherState == LAUNCH_STATE.RESETTING){    
-            raiseShield();
-            launcherState = LAUNCH_STATE.OPENING_SHIELD;
-        }
+        launch_servo.setPosition(Configuration.SERVO_END_POSITION);
+//        if(launcherState == LAUNCH_STATE.IDLE || launcherState == LAUNCH_STATE.RESETTING){
+//            raiseShield();
+//            launcherState = LAUNCH_STATE.OPENING_SHIELD;
+//        }
+    }
+    public void reset_launcher(){
+        launch_servo.setPosition(Configuration.SERVO_START_POSITION);
     }
     
     public void startReverseFeed(){
@@ -77,13 +88,13 @@ public class Launcher {
 
     public void raiseShield(){
         if(shield_state == SHIELD_STATE.CLOSED || shield_state == SHIELD_STATE.CLOSING){
-            shieldMotor.setPower(100);  
+            shieldMotor.setPower(0.2);
             shield_state = SHIELD_STATE.OPENING;
         }
     }
     public void closeShield(){
         if(shield_state == SHIELD_STATE.OPEN || shield_state == SHIELD_STATE.OPENING){
-            shieldMotor.setPower(-100);
+            shieldMotor.setPower(-1);
             shield_state = SHIELD_STATE.CLOSING;
         }
     }
@@ -101,39 +112,59 @@ public class Launcher {
 
         // shield Motor State Machine
         
-        if(detect_endstop(shieldMotor)){
-            if(shield_state == SHIELD_STATE.OPENING){
+        if(shield_state == SHIELD_STATE.OPENING){
+            if (shield_limit_button.isPressed()) {
                 shieldMotor.stop();
                 shield_state = SHIELD_STATE.OPEN;
             }
-            if(shield_state == SHIELD_STATE.CLOSING){
+        }
+        if(shield_state == SHIELD_STATE.CLOSING){
+            if(detect_endstop(shieldMotor)){
                 shieldMotor.stop();
                 shield_state = SHIELD_STATE.CLOSED;
             }
         }
+        String shiled_state_str = "";
+        switch (shield_state){
+            case OPENING:
+                shiled_state_str = "OPENING";
+                break;
+            case OPEN:
+                shiled_state_str = "OPEN";
+                break;
+            case CLOSING:
+                shiled_state_str = "CLOSING";
+                break;
+            case CLOSED:
+                shiled_state_str = "CLOSE";
+                break;
+
+        }
+
+        telemetry.addData("ShieldState", shiled_state_str);
+        telemetry.addData("Shield Button", shield_limit_button.isPressed());
         // launcher state machine
         switch (launcherState) {
-            case OPENING_SHIELD:
-                if(shield_state == SHIELD_STATE.OPEN){
-                    launcherState = LAUNCH_STATE.MOVING_SERVO;
-                    launch_servo.setPosition(Math.PI/2.0);
-                }
-                break;
-            case MOVING_SERVO:
-                
-                if(abs(launch_servo.getPosition()-(Math.PI/2.0)) >= Math.PI/4.0){
-                    launch_servo.setPosition(0.0);
-                    closeShield();
-                    launcherState = LAUNCH_STATE.RESETTING;
-                }
-                break;
-            case RESETTING:
-                if(shield_state == SHIELD_STATE.CLOSED){
-                    launcherState = LAUNCH_STATE.IDLE;
-                }
-            default:
-                break;
-        }
+           case OPENING_SHIELD:
+               if(shield_state == SHIELD_STATE.OPEN){
+                   launcherState = LAUNCH_STATE.MOVING_SERVO;
+                   launch_servo.setPosition(Math.PI/2.0);
+               }
+               break;
+           case MOVING_SERVO:
+               if(abs(launch_servo.getPosition()-(Math.PI/2.0)) >= Math.PI/4.0){
+                   launch_servo.setPosition(0.0);
+//                   closeShield();
+                   launcherState = LAUNCH_STATE.RESETTING;
+               }
+               break;
+           case RESETTING:
+               if(shield_state == SHIELD_STATE.CLOSED){
+                   launcherState = LAUNCH_STATE.IDLE;
+               }
+           default:
+               break;
+       }
     }
 
     private boolean detect_endstop(MotorController motor){
