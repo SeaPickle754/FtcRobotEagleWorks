@@ -106,16 +106,19 @@ public class Launcher {
         intakeMotor.stop();
     }
     public void offsetLauncherSpeed(double speed_offset) {
-        double base_speed = Conversion.power2rads(100, Configuration.MOTOR_RPM/60.0);
+        double base_speed = Conversion.power2rads(Configuration.LAUNCHER_SPEED, Configuration.MOTOR_RPM/60.0);
         launch_motor.setVelocity(base_speed + base_speed*speed_offset*Configuration.FLYWHEEL_JOYSTICK_INFLUENCE);
     }
     
     public void update(Telemetry telemetry){
         telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
-        // this is fricked fix this 
-        launch_motor.setVelocity(Conversion.power2rads(100, Configuration.MOTOR_RPM/60.0));
+        // this is fricked fix this
+//        launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60.0));
         telemetry.addData("Servo Position (Radians)", launch_servo.getPosition());
         telemetry.addData("Servo Position (Normalized)", launch_servo.getPosition() / (1.5 * Math.PI));
+        telemetry.addData("Launch Motor Velocity",launch_motor.getVelocity());
+        double base_speed = Conversion.power2rads(Configuration.LAUNCHER_SPEED, Configuration.MOTOR_RPM/60.0);
+        telemetry.addData("Launch Motor Target Velocity",base_speed);
         // shield Motor State Machine
         if(shield_state == SHIELD_STATE.OPENING){
             if (shield_limit_button.isPressed()) {
