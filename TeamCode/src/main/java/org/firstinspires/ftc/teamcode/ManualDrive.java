@@ -72,7 +72,7 @@ public class ManualDrive extends LinearOpMode {
             } else {
                 launcher.reset_launcher();
             }
-            
+            launcher.offsetLauncherSpeed(gamepad1.right_stick_y);
             // manual sheild raising
             if(gamepad1.left_trigger>=0.2){
                 launcher.raiseShield();

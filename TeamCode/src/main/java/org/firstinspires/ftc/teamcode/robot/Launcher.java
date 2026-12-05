@@ -78,7 +78,7 @@ public class Launcher {
     public void reset_launcher(){
         launch_servo.setPosition(Configuration.SERVO_START_POSITION);
     }
-    
+
     public void startReverseFeed(){
         intakeMotor.setVelocity(-Configuration.INTAKE_SPEED);
     }
@@ -104,6 +104,10 @@ public class Launcher {
     }
     public void disableFeeder(){
         intakeMotor.stop();
+    }
+    public void offsetLauncherSpeed(double speed_offset) {
+        double base_speed = Conversion.power2rads(1, Configuration.MOTOR_RPM/60.0);
+        launch_motor.setVelocity(base_speed + base_speed*speed_offset*Configuration.FLYWHEEL_JOYSTICK_INFLUENCE);
     }
     
     public void update(Telemetry telemetry){
