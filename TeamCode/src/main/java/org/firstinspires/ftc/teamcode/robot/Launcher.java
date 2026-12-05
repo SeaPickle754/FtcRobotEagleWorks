@@ -89,13 +89,13 @@ public class Launcher {
 
     public void raiseShield(){
         if(shield_state == SHIELD_STATE.CLOSED || shield_state == SHIELD_STATE.CLOSING){
-            shieldMotor.setPower(0.1);
+            shieldMotor.setVelocity(Conversion.power2rads(10, Configuration.MOTOR_RPS));
             shield_state = SHIELD_STATE.OPENING;
         }
     }
     public void closeShield(){
         if(shield_state == SHIELD_STATE.OPEN || shield_state == SHIELD_STATE.OPENING){
-            shieldMotor.setPower(-0.5);
+            shieldMotor.setVelocity(Conversion.power2rads(-50, Configuration.MOTOR_RPS));
             shield_state = SHIELD_STATE.CLOSING;
         }
     }
@@ -113,11 +113,10 @@ public class Launcher {
     public void update(Telemetry telemetry){
         telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
         // this is fricked fix this 
-        launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60.0));
+        launch_motor.setVelocity(Conversion.power2rads(100, Configuration.MOTOR_RPM/60.0));
         telemetry.addData("Servo Position (Radians)", launch_servo.getPosition());
         telemetry.addData("Servo Position (Normalized)", launch_servo.getPosition() / (1.5 * Math.PI));
         // shield Motor State Machine
-        
         if(shield_state == SHIELD_STATE.OPENING){
             if (shield_limit_button.isPressed()) {
                 shieldMotor.stop();
@@ -128,6 +127,11 @@ public class Launcher {
             if(detect_endstop(shieldMotor)){
                 shieldMotor.stop();
                 shield_state = SHIELD_STATE.CLOSED;
+            }
+        }
+        if(shield_state == SHIELD_STATE.OPEN){
+            if(!shield_limit_button.isPressed()){
+                shieldMotor.setVelocity(Math.PI/3); 
             }
         }
         String shiled_state_str = "";
