@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
-
 import com.qualcomm.robotcore.hardware.TouchSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -49,24 +48,31 @@ enum LAUNCH_STATE{
 public class Launcher {
     // PID Settings
     MotorController launch_motor;
-    // we have 2 motors for the intake motor. 
-    // There is a left side motor and right side motor.
-    // If they go the wrong direction, change the motor direction on initialization
-    MotorController intakeMotor;
-    MotorController shieldMotor;
+    // intake motor just contains one of the other motor controllers (pollenIntake or nectarIntake)
+	// and it is switched between them at will depending on the mode.
+	// primarily switched through toggleNectar()
+	MotorController intakeMotor = null;
+    MotorController pollenIntake;
+	MotorController nectarIntake;
+	MotorController shieldMotor;
     Servo launch_servo;
     TouchSensor shield_limit_button;
-
+	Boolean isNectar = false;
     SHIELD_STATE shield_state = SHIELD_STATE.CLOSED;
     LAUNCH_STATE launcherState = LAUNCH_STATE.IDLE;
     public Launcher(HardwareMap hardwareMap) {
         launch_motor = new MotorController(hardwareMap, "launch_motor", DcMotorSimple.Direction.FORWARD);
         launch_motor.setPIDF((float)Configuration.LAUNCHER_PID_P,(float)Configuration.LAUNCHER_PID_I,(float)Configuration.LAUNCHER_PID_D,(float)Configuration.LAUNCHER_PID_F);
-        intakeMotor = new MotorController(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE);
-        //                                                           ^^^^ Change this if the motors fight each other
-        shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
+        nectarIntake = new MotorController(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE);
+        pollenIntake = new MotorController(hardwareMap, "intake_pollen", DcMotorSimple.Direction.REVERSE);
+		shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
         shield_limit_button = (TouchSensor)hardwareMap.get(TouchSensor.class, "shield_button");
         launch_servo = hardwareMap.get(Servo.class, "launch_servo");    
+		// set intakeMotor based on the predefined variable isNectar
+		if(isNectar)
+			intakeMotor = nectarIntake;
+		else
+			intakeMotor = pollenIntake;
     }
 
     public void launch_ball(){
@@ -81,12 +87,21 @@ public class Launcher {
     }
 
     public void startReverseFeed(){
-        intakeMotor.setVelocity(-Configuration.INTAKE_SPEED);
+		intakeMotor.setVelocity(-Configuration.INTAKE_SPEED);
     }
 
     public void startForwardFeed(){
         intakeMotor.setVelocity(Configuration.INTAKE_SPEED);
     }
+	public void toggleNectar(){
+		isNectar = !isNectar;
+		if(isNectar){
+			intakeMotor = nectarIntake;
+		
+		}else{
+			intakeMotor = pollenIntake;
+		}
+	}
 
     public void raiseShield(){
         if(shield_state == SHIELD_STATE.CLOSED || shield_state == SHIELD_STATE.CLOSING){
@@ -99,6 +114,7 @@ public class Launcher {
             shieldMotor.setVelocity(Conversion.power2rads(-50, Configuration.MOTOR_RPS));
             shield_state = SHIELD_STATE.CLOSING;
         }
+		
     }
     public SHIELD_STATE getSheildState(){ 
         return shield_state;
@@ -112,7 +128,14 @@ public class Launcher {
     }
     
     public void update(Telemetry telemetry){
-        telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
+		// update telemetry for the current mode 
+		if(isNectar)
+			telemetry.addData("Launcher Mode", "Nectar");
+		else
+			telemetry.addData("Launcher Mode", "Pollen");
+
+
+		telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
         // this is fricked fix this
 //        launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60.0));
         telemetry.addData("Servo Position (Radians)", launch_servo.getPosition());
@@ -135,7 +158,7 @@ public class Launcher {
         }
         if(shield_state == SHIELD_STATE.OPEN){
             if(!shield_limit_button.isPressed()){
-                shieldMotor.setVelocity(Math.PI/3); 
+                shieldMotor.setVelocity(Math.PI/3);
             }
             else{
                 shieldMotor.stop();
@@ -155,7 +178,8 @@ public class Launcher {
             case CLOSED:
                 shiled_state_str = "CLOSE";
                 break;
-
+			default:
+				break;
         }
 
         telemetry.addData("ShieldState", shiled_state_str);
@@ -165,13 +189,13 @@ public class Launcher {
            case OPENING_SHIELD:
                if(shield_state == SHIELD_STATE.OPEN){
                    launcherState = LAUNCH_STATE.MOVING_SERVO;
-                   launch_servo.setPosition(Math.PI/2.0);
+                   launch_servo.setPosition(Configuration.SERVO_START_POSITION);
                }
                break;
            case MOVING_SERVO:
                if(abs(launch_servo.getPosition()-(Math.PI/2.0)) >= Math.PI/4.0){
-                   launch_servo.setPosition(0.0);
-//                   closeShield();
+                   launch_servo.setPosition(Configuration.SERVO_END_POSITION);
+                   //                   closeShield();
                    launcherState = LAUNCH_STATE.RESETTING;
                }
                break;
