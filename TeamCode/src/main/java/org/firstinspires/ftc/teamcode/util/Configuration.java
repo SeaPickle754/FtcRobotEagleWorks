@@ -39,14 +39,14 @@ public class Configuration {
 
 	public static double FLYWHEEL_GEAR_RATIO = 3.0;
 	public static double FLYWHEEL_JOYSTICK_INFLUENCE = 0.25;
-	public static double NECTAR_LAUNCH_SPEED = 4.0;
-	public static double POLLEN_LAUNCH_SPEED = 2.0;
+	public static double NECTAR_LAUNCH_SPEED = 20.0;
+	public static double POLLEN_LAUNCH_SPEED = 17.0;
 	public static double LAUNCHER_FEED_SPEED = 1.0/3.0;
 	
 	public static double LAUNCH_MULTIPLIER = 1.0;
 
 	public static double INTAKE_SPEED = 6.0*Math.PI;
 	// Launcher Servo Positions
-    public static double SERVO_START_POSITION = 0.5;
+    public static double SERVO_START_POSITION = 0.4;
 	public static double SERVO_END_POSITION = 0.2;
 }
