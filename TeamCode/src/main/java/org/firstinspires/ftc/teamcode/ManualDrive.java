@@ -59,31 +59,22 @@ public class ManualDrive extends LinearOpMode {
             // 
             Gamepad gamepad1 = InputManager.getInstance().getGamepad1();
             // resetting heading
-            if(is_reset_heading == false &&
-            		gamepad1.start) {
-            	is_reset_heading =true;
-            	// reset odo
-            	TransformManager.getInstance().resetOdo();
-            }
-            if(is_reset_heading == true && !gamepad1.start) {
-            	is_reset_heading=false;
-            }
-
-			if(gamepad1.b && is_toggle_nectar == false){
-				is_toggle_nectar = true;
-				launcher.toggleNectar();
+			if(gamepad1.startWasPressed()){
+				TransformManager.getInstance().resetOdo();
 			}
-			if(!gamepad1.b && is_toggle_nectar == true){
-				is_toggle_nectar = false;
+			if(gamepad1.bWasPressed()){
+				launcher.toggleNectar();
 			}
             // launch ball 
             if(gamepad1.right_trigger>=0.2){
                 // this doesnt work if it is in the process of launching already
                 launcher.launch_ball();
             } else {
-                launcher.reset_launcher();
+                // this kinda sucks
+				launcher.reset_launcher();
             }
-            // manual sheild raising
+            
+			// manual sheild raising
             if(gamepad1.left_trigger>=0.2){
                 launcher.raiseShield();
                 manuallyRaised = true;
@@ -106,15 +97,11 @@ public class ManualDrive extends LinearOpMode {
                 gamepad1.left_bumper){
                     launcher.disableFeeder();
             }
-
-            if(gamepad1.y && !is_toggle_FC){
-                robotMovement.toggleFieldCentric();
-                is_toggle_FC = true;
-            }
-            if(!gamepad1.y && is_toggle_FC){
-                is_toggle_FC = false;
-            }
-        telemetry.update();
+			
+			if(gamepad1.yWasPressed()){
+				robotMovement.toggleFieldCentric();
+			}
+			telemetry.update();
 
 		}
     }
