@@ -50,7 +50,8 @@ public class ManualDrive extends LinearOpMode {
 		InputManager.getInstance().init(gamepad1, gamepad2);
 		boolean is_reset_heading = false;
         boolean is_toggle_FC = false;
-        while (opModeIsActive()) {
+		boolean is_toggle_nectar = false; 
+		while (opModeIsActive()) {
         	TransformManager.getInstance().updateOdo();
         	send_odo_telemetry();
             launcher.update(telemetry);
@@ -68,7 +69,13 @@ public class ManualDrive extends LinearOpMode {
             	is_reset_heading=false;
             }
 
-
+			if(gamepad1.b && is_toggle_nectar == false){
+				is_toggle_nectar = true;
+				launcher.toggleNectar();
+			}
+			if(!gamepad1.b && is_toggle_nectar == true){
+				is_toggle_nectar = false;
+			}
             // launch ball 
             if(gamepad1.right_trigger>=0.2){
                 // this doesnt work if it is in the process of launching already
@@ -76,7 +83,6 @@ public class ManualDrive extends LinearOpMode {
             } else {
                 launcher.reset_launcher();
             }
-            launcher.offsetLauncherSpeed(gamepad1.right_stick_y);
             // manual sheild raising
             if(gamepad1.left_trigger>=0.2){
                 launcher.raiseShield();

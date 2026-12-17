@@ -47,19 +47,19 @@ enum LAUNCH_STATE{
 };
 public class Launcher {
     // PID Settings
-    MotorController launch_motor;
+    private MotorController launch_motor;
     // intake motor just contains one of the other motor controllers (pollenIntake or nectarIntake)
 	// and it is switched between them at will depending on the mode.
 	// primarily switched through toggleNectar()
-	MotorController intakeMotor = null;
-    MotorController pollenIntake;
-	MotorController nectarIntake;
-	MotorController shieldMotor;
-    Servo launch_servo;
-    TouchSensor shield_limit_button;
-	Boolean isNectar = false;
-    SHIELD_STATE shield_state = SHIELD_STATE.CLOSED;
-    LAUNCH_STATE launcherState = LAUNCH_STATE.IDLE;
+	private MotorController intakeMotor = null;
+    private MotorController pollenIntake;
+	private MotorController nectarIntake;
+	private MotorController shieldMotor;
+    private Servo launch_servo;
+    private TouchSensor shield_limit_button;
+	private Boolean isNectar = false;
+    private SHIELD_STATE shield_state = SHIELD_STATE.CLOSED;
+    private LAUNCH_STATE launcherState = LAUNCH_STATE.IDLE;
     public Launcher(HardwareMap hardwareMap) {
         launch_motor = new MotorController(hardwareMap, "launch_motor", DcMotorSimple.Direction.FORWARD);
         launch_motor.setPIDF((float)Configuration.LAUNCHER_PID_P,(float)Configuration.LAUNCHER_PID_I,(float)Configuration.LAUNCHER_PID_D,(float)Configuration.LAUNCHER_PID_F);
@@ -82,6 +82,14 @@ public class Launcher {
 //            launcherState = LAUNCH_STATE.OPENING_SHIELD;
 //        }
     }
+	public void spin_up_launcher(){
+		if(isNectar){
+			launch_motor.setVelocity(Configuration.NECTAR_LAUNCH_SPEED);
+		}
+		else{
+			launch_motor.setVelocity(Configuration.POLLEN_LAUNCH_SPEED);
+		}
+	}
     public void reset_launcher(){
         launch_servo.setPosition(Configuration.SERVO_START_POSITION);
     }
@@ -95,12 +103,15 @@ public class Launcher {
     }
 	public void toggleNectar(){
 		isNectar = !isNectar;
+		// update intake motor selection
+		// and motor speed for the right type of ball we are shooting this match
 		if(isNectar){
 			intakeMotor = nectarIntake;
-		
 		}else{
 			intakeMotor = pollenIntake;
 		}
+		// this spins it up based on isNectar
+		spin_up_launcher();
 	}
 
     public void raiseShield(){
@@ -122,11 +133,7 @@ public class Launcher {
     public void disableFeeder(){
         intakeMotor.stop();
     }
-    public void offsetLauncherSpeed(double speed_offset) {
-        double base_speed = Conversion.power2rads(Configuration.LAUNCHER_SPEED, Configuration.MOTOR_RPM/60.0);
-        launch_motor.setVelocity(base_speed + base_speed*speed_offset*Configuration.FLYWHEEL_JOYSTICK_INFLUENCE);
-    }
-    
+     
     public void update(Telemetry telemetry){
 		// update telemetry for the current mode 
 		if(isNectar)
@@ -136,13 +143,9 @@ public class Launcher {
 
 
 		telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
-        // this is fricked fix this
-//        launch_motor.setVelocity(Conversion.power2rads(1, Configuration.MOTOR_RPM/60.0));
         telemetry.addData("Servo Position (Radians)", launch_servo.getPosition());
         telemetry.addData("Servo Position (Normalized)", launch_servo.getPosition() / (1.5 * Math.PI));
         telemetry.addData("Launch Motor Velocity",launch_motor.getVelocity());
-        double base_speed = Conversion.power2rads(Configuration.LAUNCHER_SPEED, Configuration.MOTOR_RPM/60.0);
-        telemetry.addData("Launch Motor Target Velocity",base_speed);
         // shield Motor State Machine
         if(shield_state == SHIELD_STATE.OPENING){
             if (shield_limit_button.isPressed()) {
