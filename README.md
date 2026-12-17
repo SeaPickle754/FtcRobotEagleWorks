@@ -25,4 +25,5 @@ Currently Supported:
 | Right Trigger | Fire Ball |
 | Left Trigger | Raise Shield |
 | Y | Toggle Field Centric |
+| B | Toggle Nectar or Pollen for Launcher|
 
