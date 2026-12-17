@@ -22,8 +22,8 @@ import com.qualcomm.robotcore.hardware.IMU;
 
 @TeleOp
 public class ManualDrive extends LinearOpMode {
-    public Movement robotMovement;
-    public Launcher launcher;
+    private Movement robotMovement;
+    private Launcher launcher;
     GoBildaPinpointDriver odo; // Declare OpMode member for the Odometry Computer
     boolean manuallyRaised = false;
     @Override
@@ -48,17 +48,32 @@ public class ManualDrive extends LinearOpMode {
         odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
 		TransformManager.getInstance().init(odo, imu);
 		InputManager.getInstance().init(gamepad1, gamepad2);
-		boolean is_reset_heading = false;
-        boolean is_toggle_FC = false;
-		boolean is_toggle_nectar = false; 
 		while (opModeIsActive()) {
         	TransformManager.getInstance().updateOdo();
         	send_odo_telemetry();
             launcher.update(telemetry);
             update_movement();
-            // 
+            
+
             Gamepad gamepad1 = InputManager.getInstance().getGamepad1();
-            // resetting heading
+            // do inputs
+            update_inputs(gamepad1);
+            
+			telemetry.update();
+
+		}
+    }
+    private void update_movement() {
+    	robotMovement.updateMovementFromSticks();
+    	robotMovement.UpdateRobot(telemetry);
+    }
+    private void send_odo_telemetry() {
+    	telemetry.addData("Odo X", TransformManager.getInstance().odo_getPositionX());
+    	telemetry.addData("Odo Y", TransformManager.getInstance().odo_getPositionY());
+    	telemetry.addData("Odo Heading", TransformManager.getInstance().odo_getOrientation());
+    }
+    private void update_inputs(Gamepad gamepad1){
+        // resetting heading
 			if(gamepad1.startWasPressed()){
 				TransformManager.getInstance().resetOdo();
 			}
@@ -101,17 +116,5 @@ public class ManualDrive extends LinearOpMode {
 			if(gamepad1.yWasPressed()){
 				robotMovement.toggleFieldCentric();
 			}
-			telemetry.update();
-
-		}
-    }
-    private void update_movement() {
-    	robotMovement.updateMovementFromSticks();
-    	robotMovement.UpdateRobot(telemetry);
-    }
-    private void send_odo_telemetry() {
-    	telemetry.addData("Odo X", TransformManager.getInstance().odo_getPositionX());
-    	telemetry.addData("Odo Y", TransformManager.getInstance().odo_getPositionY());
-    	telemetry.addData("Odo Heading", TransformManager.getInstance().odo_getOrientation());
     }
 }
