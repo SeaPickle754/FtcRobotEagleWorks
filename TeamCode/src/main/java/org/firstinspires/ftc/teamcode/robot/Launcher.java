@@ -135,18 +135,7 @@ public class Launcher {
     }
      
     public void update(Telemetry telemetry){
-		// update telemetry for the current mode 
-		if(isNectar)
-			telemetry.addData("Launcher Mode", "Nectar");
-		else
-			telemetry.addData("Launcher Mode", "Pollen");
-
-
-		telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
-        telemetry.addData("Servo Position (Radians)", launch_servo.getPosition());
-        telemetry.addData("Servo Position (Normalized)", launch_servo.getPosition() / (1.5 * Math.PI));
-        telemetry.addData("Launch Motor Velocity",launch_motor.getVelocity());
-        // shield Motor State Machine
+       // shield Motor State Machine
         if(shield_state == SHIELD_STATE.OPENING){
             if (shield_limit_button.isPressed()) {
                 shieldMotor.stop();
@@ -167,27 +156,8 @@ public class Launcher {
                 shieldMotor.stop();
             }
         }
-        String shiled_state_str = "";
-        switch (shield_state){
-            case OPENING:
-                shiled_state_str = "OPENING";
-                break;
-            case OPEN:
-                shiled_state_str = "OPEN";
-                break;
-            case CLOSING:
-                shiled_state_str = "CLOSING";
-                break;
-            case CLOSED:
-                shiled_state_str = "CLOSE";
-                break;
-			default:
-				break;
-        }
-
-        telemetry.addData("ShieldState", shiled_state_str);
-        telemetry.addData("Shield Button", shield_limit_button.isPressed());
-        // launcher state machine
+        
+       // launcher state machine
         switch (launcherState) {
            case OPENING_SHIELD:
                if(shield_state == SHIELD_STATE.OPEN){
@@ -209,7 +179,42 @@ public class Launcher {
            default:
                break;
        }
+	   updateTelemetry(telemetry);
     }
+	
+	private void updateTelemetry(Telemetry telemetry){
+		// update telemetry for the current mode 
+		if(isNectar)
+			telemetry.addData("Launcher Mode", "Nectar");
+		else
+			telemetry.addData("Launcher Mode", "Pollen");
+		String shiled_state_str = "";
+		switch (shield_state){
+			case OPENING:
+				shiled_state_str = "OPENING";
+				break;
+			case OPEN:
+				shiled_state_str = "OPEN";
+				break;
+			case CLOSING:
+				shiled_state_str = "CLOSING";
+				break;
+			case CLOSED:
+				shiled_state_str = "CLOSE";
+				break;
+			default:
+				break;
+		}
+
+		telemetry.addData("Shield Motor Current(A)", shieldMotor.getCurrent());
+        telemetry.addData("Servo Position (Radians)", launch_servo.getPosition());
+        telemetry.addData("Servo Position (Normalized)", launch_servo.getPosition() / (1.5 * Math.PI));
+        telemetry.addData("Launch Motor Velocity",launch_motor.getVelocity());
+
+        telemetry.addData("ShieldState", shiled_state_str);
+        telemetry.addData("Shield Button", shield_limit_button.isPressed());
+ 
+	}
 
     private boolean detect_endstop(MotorController motor){
         if(motor.getCurrent(CurrentUnit.AMPS)>=Configuration.ENDSTOP_THRESHOLD_CURRENT){
