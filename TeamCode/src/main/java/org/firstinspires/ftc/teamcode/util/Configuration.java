@@ -49,4 +49,7 @@ public class Configuration {
 	// Launcher Servo Positions
     public static double SERVO_START_POSITION = 0.4;
 	public static double SERVO_END_POSITION = 0.2;
+	// pollen flicker positions
+	public static double FLICKER_LOWER_POS = Math.PI;
+	public static double FLICKER_HIGHER_POS = 0;
 }

@@ -48,6 +48,11 @@ public class ManualDrive extends LinearOpMode {
         odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
 		TransformManager.getInstance().init(odo, imu);
 		InputManager.getInstance().init(gamepad1, gamepad2);
+        // wait until we start to init some launcher stuff
+        waitForStart();
+        launcher.spin_up_launcher();
+        // make sure this is up
+        launcher.raisePollenFlicker();
 		while (opModeIsActive()) {
         	TransformManager.getInstance().updateOdo();
         	send_odo_telemetry();
@@ -116,5 +121,12 @@ public class ManualDrive extends LinearOpMode {
 			if(gamepad1.yWasPressed()){
 				robotMovement.toggleFieldCentric();
 			}
+            
+            if(gamepad1.aWasPressed()){
+                launcher.lowerPollenFlicker();
+            }
+            else if(gamepad1.aWasReleased()){
+                launcher.raisePollenFlicker();
+            }
     }
 }

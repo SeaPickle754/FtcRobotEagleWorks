@@ -51,12 +51,14 @@ public class Launcher {
     // intake motor just contains one of the other motor controllers (pollenIntake or nectarIntake)
 	// and it is switched between them at will depending on the mode.
 	// primarily switched through toggleNectar()
-	private MotorController intakeMotor = null;
+    private MotorController intakeMotor = null;
     private MotorController pollenIntake;
 	private MotorController nectarIntake;
 	private MotorController shieldMotor;
     private Servo launch_servo;
     private TouchSensor shield_limit_button;
+    private Servo pollenFlicker;
+    // values
 	private Boolean isNectar = false;
     private SHIELD_STATE shield_state = SHIELD_STATE.CLOSED;
     private LAUNCH_STATE launcherState = LAUNCH_STATE.IDLE;
@@ -67,7 +69,10 @@ public class Launcher {
         pollenIntake = new MotorController(hardwareMap, "intake_pollen", DcMotorSimple.Direction.REVERSE);
 		shieldMotor = new MotorController(hardwareMap, "shield", DcMotorSimple.Direction.FORWARD);
         shield_limit_button = (TouchSensor)hardwareMap.get(TouchSensor.class, "shield_button");
+        // servos
         launch_servo = hardwareMap.get(Servo.class, "launch_servo");    
+        pollenFlicker = hardwareMap.get(Servo.class, "pollen_flicker");
+
 		// set intakeMotor based on the predefined variable isNectar
 		if(isNectar)
 			intakeMotor = nectarIntake;
@@ -101,6 +106,16 @@ public class Launcher {
     public void startForwardFeed(){
         intakeMotor.setVelocity(Configuration.INTAKE_SPEED);
     }
+    // pollen flicker functions
+    public void lowerPollenFlicker(){
+        pollenFlicker.setPosition(Configuration.FLICKER_LOWER_POS);
+    }
+
+    public void raisePollenFlicker(){
+        pollenFlicker.setPosition(Configuration.FLICKER_HIGHER_POS);
+    }
+
+    
 	public void toggleNectar(){
 		isNectar = !isNectar;
 		// update intake motor selection
