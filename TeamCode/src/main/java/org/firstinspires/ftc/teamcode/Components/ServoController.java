@@ -8,6 +8,8 @@ import static org.firstinspires.ftc.teamcode.util.Misc.Clamp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+// shi don't really work for some reason
+// use built in class
 public class ServoController {
 	private Servo servo;
 	private double movementRange;

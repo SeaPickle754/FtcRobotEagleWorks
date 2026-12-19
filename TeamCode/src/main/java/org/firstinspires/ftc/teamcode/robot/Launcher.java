@@ -115,7 +115,7 @@ public class Launcher {
         pollenFlicker.setPosition(Configuration.FLICKER_HIGHER_POS);
     }
 
-    
+
 	public void toggleNectar(){
 		isNectar = !isNectar;
 		// update intake motor selection
@@ -196,7 +196,9 @@ public class Launcher {
        }
 	   updateTelemetry(telemetry);
     }
-	
+	// --------------------------------------------------------
+    // Privates
+    // --------------------------------------------------------
 	private void updateTelemetry(Telemetry telemetry){
 		// update telemetry for the current mode 
 		if(isNectar)

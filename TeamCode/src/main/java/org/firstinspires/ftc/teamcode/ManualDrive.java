@@ -79,54 +79,54 @@ public class ManualDrive extends LinearOpMode {
     }
     private void update_inputs(Gamepad gamepad1){
         // resetting heading
-			if(gamepad1.startWasPressed()){
-				TransformManager.getInstance().resetOdo();
-			}
-			if(gamepad1.bWasPressed()){
-				launcher.toggleNectar();
-			}
-            // launch ball 
-            if(gamepad1.right_trigger>=0.2){
-                // this doesnt work if it is in the process of launching already
-                launcher.launch_ball();
-            } else {
-                // this kinda sucks
-				launcher.reset_launcher();
-            }
-            
-			// manual sheild raising
-            if(gamepad1.left_trigger>=0.2){
-                launcher.raiseShield();
-                manuallyRaised = true;
-            }
-            // manual shield lowering
-            if(gamepad1.left_trigger<=0.2 && manuallyRaised){
-                manuallyRaised = false;
-                launcher.closeShield();
-            }
+        if(gamepad1.startWasPressed()){
+            TransformManager.getInstance().resetOdo();
+        }
+        if(gamepad1.bWasPressed()){
+            launcher.toggleNectar();
+        }
+        // launch ball 
+        if(gamepad1.right_trigger>=0.2){
+            // this doesnt work if it is in the process of launching already
+            launcher.launch_ball();
+        } else {
+            // this kinda sucks
+            launcher.reset_launcher();
+        }
+        
+        // manual sheild raising
+        if(gamepad1.left_trigger>=0.2){
+            launcher.raiseShield();
+            manuallyRaised = true;
+        }
+        // manual shield lowering
+        if(gamepad1.left_trigger<=0.2 && manuallyRaised){
+            manuallyRaised = false;
+            launcher.closeShield();
+        }
 
-            // feeder
-            if(gamepad1.left_bumper){
-                launcher.startReverseFeed();
-            }
-            else if(gamepad1.right_bumper){
-                launcher.startForwardFeed();
-            }
-            // if both the inputs are the same, then disable the feeder.
-            if(gamepad1.right_bumper==
-                gamepad1.left_bumper){
-                    launcher.disableFeeder();
-            }
-			
-			if(gamepad1.yWasPressed()){
-				robotMovement.toggleFieldCentric();
-			}
-            
-            if(gamepad1.aWasPressed()){
-                launcher.lowerPollenFlicker();
-            }
-            else if(gamepad1.aWasReleased()){
-                launcher.raisePollenFlicker();
-            }
+        // feeder
+        if(gamepad1.left_bumper){
+            launcher.startReverseFeed();
+        }
+        else if(gamepad1.right_bumper){
+            launcher.startForwardFeed();
+        }
+        // if both the inputs are the same, then disable the feeder.
+        if(gamepad1.right_bumper==
+            gamepad1.left_bumper){
+                launcher.disableFeeder();
+        }
+        
+        if(gamepad1.yWasPressed()){
+            robotMovement.toggleFieldCentric();
+        }
+        
+        if(gamepad1.aWasPressed()){
+            launcher.lowerPollenFlicker();
+        }
+        else if(gamepad1.aWasReleased()){
+            launcher.raisePollenFlicker();
+        }
     }
 }
