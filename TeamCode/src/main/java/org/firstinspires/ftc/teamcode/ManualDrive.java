@@ -148,5 +148,8 @@ public class ManualDrive extends LinearOpMode {
         else if(gamepad1.aWasReleased()){
             launcher.raisePollenFlicker();
         }
+		if(gamepad1.xWasPressed()){
+			launcher.reset_launcherPID();
+		}
     }
 }

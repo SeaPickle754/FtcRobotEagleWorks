@@ -98,8 +98,12 @@ public class Launcher {
     public void reset_launcher(){
         launch_servo.setPosition(Configuration.SERVO_START_POSITION);
     }
-
+	public void reset_launcherPID(){
+		
+        launch_motor.setPIDF((float)Configuration.LAUNCHER_PID_P,(float)Configuration.LAUNCHER_PID_I,(float)Configuration.LAUNCHER_PID_D,(float)Configuration.LAUNCHER_PID_F);
+	}
     public void startReverseFeed(){
+
 		intakeMotor.setVelocity(-Configuration.INTAKE_SPEED);
     }
 

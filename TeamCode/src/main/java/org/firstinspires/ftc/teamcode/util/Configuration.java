@@ -22,8 +22,8 @@ public class Configuration {
     public static double OFFSET_Y = 10;
     public static double OFFSET_X = 10;
     // PID for launcher
-    public static double LAUNCHER_PID_P=5.0;
-    public static double LAUNCHER_PID_I=0.2;
+    public static double LAUNCHER_PID_P=4.5;
+    public static double LAUNCHER_PID_I=0.1;
     public static double LAUNCHER_PID_D=0.0;
 	public static double LAUNCHER_PID_F=14.0;
 
