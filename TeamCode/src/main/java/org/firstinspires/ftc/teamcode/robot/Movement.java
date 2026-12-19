@@ -40,7 +40,7 @@ public class Movement {
             0.0, 0.0,
             0.0, 0.0
     };
-    private boolean field_centric = false;
+    private boolean field_centric = true;
 
 	public Movement(double default_heading, HardwareMap hardwareMap) {
         // Set the default position and default heading

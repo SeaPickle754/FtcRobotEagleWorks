@@ -19,14 +19,20 @@ import org.firstinspires.ftc.teamcode.managers.TransformManager;
 import org.firstinspires.ftc.teamcode.util.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.IMU;
 
+enum FEEDER_MODE {
+	STOP,
+	FORWARD,
+	REVERSE,
+};
 
 @TeleOp
 public class ManualDrive extends LinearOpMode {
     private Movement robotMovement;
     private Launcher launcher;
-    GoBildaPinpointDriver odo; // Declare OpMode member for the Odometry Computer
-    boolean manuallyRaised = false;
-    @Override
+    private GoBildaPinpointDriver odo; // Declare OpMode member for the Odometry Computer
+    private boolean manuallyRaised = false;
+    private FEEDER_MODE feeder = FEEDER_MODE.STOP;
+	@Override
     public void runOpMode() {
         FtcDashboard dashboard = FtcDashboard.getInstance();
         Telemetry telemetry = new MultipleTelemetry(
@@ -105,20 +111,34 @@ public class ManualDrive extends LinearOpMode {
             launcher.closeShield();
         }
 
-        // feeder
-        if(gamepad1.left_bumper){
-            launcher.startReverseFeed();
-        }
-        else if(gamepad1.right_bumper){
-            launcher.startForwardFeed();
-        }
-        // if both the inputs are the same, then disable the feeder.
-        if(gamepad1.right_bumper==
-            gamepad1.left_bumper){
-                launcher.disableFeeder();
-        }
-        
-        if(gamepad1.yWasPressed()){
+		// feeder
+		boolean rightPressed = gamepad1.rightBumperWasPressed();
+		boolean leftPressed = gamepad1.leftBumperWasPressed();
+
+		if (gamepad1.left_bumper && gamepad1.right_bumper) {
+			feeder = FEEDER_MODE.STOP;
+		} else if (gamepad1.left_bumper) {
+			feeder = FEEDER_MODE.REVERSE;
+		} else if (rightPressed) {
+			feeder = (feeder == FEEDER_MODE.FORWARD) ? FEEDER_MODE.STOP : FEEDER_MODE.FORWARD;
+		}
+		if(feeder == FEEDER_MODE.REVERSE && !gamepad1.left_bumper){
+			feeder = FEEDER_MODE.STOP;
+		}
+		switch (feeder) {
+			case REVERSE:
+				launcher.startReverseFeed();
+				break;
+			case FORWARD:
+				launcher.startForwardFeed();
+				break;
+			case STOP:
+				launcher.disableFeeder();
+				break;
+		}
+				
+
+		if(gamepad1.yWasPressed()){
             robotMovement.toggleFieldCentric();
         }
         

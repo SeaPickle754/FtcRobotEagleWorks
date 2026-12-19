@@ -45,7 +45,7 @@ public class Configuration {
 	
 	public static double LAUNCH_MULTIPLIER = 1.0;
 
-	public static double INTAKE_SPEED = 6.0*Math.PI;
+	public static double INTAKE_SPEED = 7.0*Math.PI;
 	// Launcher Servo Positions
     public static double SERVO_START_POSITION = 0.4;
 	public static double SERVO_END_POSITION = 0.2;
