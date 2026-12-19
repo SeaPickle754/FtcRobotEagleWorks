@@ -176,24 +176,16 @@ public class Movement {
         double turn_diff=subtractAngles(current_heading,target_heading);
         setTurnSpeed(turn_diff*INTERVAL);
     }
-    /**
-     * @param target_position Target global 2D position [m]
-     */
-    public void lookToward(VectorF target_position) {
-    	// get position from the odometer
-    	float odo_x = (float)TransformManager.getInstance().odo_getPositionX();
-    	float odo_y = (float)TransformManager.getInstance().odo_getPositionY();
-    	VectorF position = new VectorF(odo_x, odo_y);
-        VectorF targetVector=target_position.subtracted(position);
-        double angle2target=atan2(targetVector.get(1),targetVector.get(0));
-        holdHeading(angle2target);
-    }
-    /*
+    
+    // this function might let us give a position to drive to using odometer
     public void driveTo(double target_x, double target_y){
         double current_x = TransformManager.getInstance().odo_getPositionX();
         double current_y = TransformManager.getInstance().odo_getPositionY();
         double angle = atan2(target_x-current_x, target_y-current_y);
-        movement_vector = new VectorF(cos(angle), sin(angle));
-    }    
-        */
+        double distance = sqrt(pow(current_x-target_x,2)-pow(current_y-target_y,2));
+        if(distance > 3)
+            movement_vector = new VectorF(cos(angle), sin(angle));
+        else
+            movement_vector = new VectorF(0, 0);
+    }
 }
