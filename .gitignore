@@ -8,7 +8,6 @@
 
 # Files for the ART/Dalvik VM
 *.dex
-
 # Eclipse IDE
 .project
 .classpath
@@ -87,3 +86,5 @@ lint/tmp/
 FtcRobotController.code-workspace
 .nvim.lua
 TeamCode/src/main/java/org/firstinspires/ftc/teamcode/local/
+# personal script on my computer i don't want in the github
+install.sh
