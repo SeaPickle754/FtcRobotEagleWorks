@@ -40,7 +40,7 @@ public class Configuration {
 	public static double FLYWHEEL_GEAR_RATIO = 3.0;
 	public static double FLYWHEEL_JOYSTICK_INFLUENCE = 0.25;
 	public static double NECTAR_LAUNCH_SPEED = 25.7;
-	public static double POLLEN_LAUNCH_SPEED = 18.8;
+	public static double POLLEN_LAUNCH_SPEED = 19.2;
 	public static double LAUNCHER_FEED_SPEED = 1.0/3.0;
 	
 	public static double LAUNCH_MULTIPLIER = 1.0;
